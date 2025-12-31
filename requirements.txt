@@ -1,0 +1,37 @@
+# CAD模型匹配系统 - 依赖列表
+# ================================
+
+# 核心依赖
+torch>=1.10.0
+torchvision>=0.11.0
+numpy>=1.20.0
+scipy>=1.7.0
+
+# 3D处理
+open3d>=0.15.0
+trimesh>=3.9.0
+# pymeshlab>=2021.10  # 可选，用于高级网格处理
+# pytorch3d>=0.6.0    # 可选，需要从源码安装
+
+# 向量检索
+faiss-cpu>=1.7.0      # CPU版本
+# faiss-gpu>=1.7.0    # GPU版本（如果有CUDA）
+
+# 数据处理
+h5py>=3.6.0
+pandas>=1.3.0
+scikit-learn>=1.0.0
+
+# 可视化
+matplotlib>=3.5.0
+plotly>=5.0.0
+
+# 配置和工具
+pyyaml>=6.0
+tqdm>=4.62.0
+einops>=0.4.0
+
+# 可选依赖（取消注释以启用）
+# umap-learn>=0.5.0    # 用于UMAP降维可视化
+# cadquery>=2.0        # 用于STEP/IGES CAD格式
+# tensorboard>=2.8.0   # 用于训练可视化

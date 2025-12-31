@@ -1,0 +1,7 @@
+*.h5
+*.faiss
+*.swp
+*.meta
+checkpoints/
+__pycache__/
+*.pyc

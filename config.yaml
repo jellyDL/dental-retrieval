@@ -1,0 +1,65 @@
+# CAD模型匹配系统配置文件
+
+# 数据配置
+data:
+  cad_database_dir: "data/cad_database"
+  query_dir: "data/queries"
+  num_points: 50000  # 采样点数
+  use_normals: true  # 是否使用法向量
+
+# 模型配置
+model:
+  type: "dgcnn"  # 可选: pointnet, pointnet2, dgcnn
+  embedding_dim: 512  # 特征向量维度
+  
+  # PointNet配置
+  pointnet:
+    use_bn: true
+    use_transform: true
+  
+  # PointNet++配置
+  pointnet2:
+    use_msg: true  # Multi-Scale Grouping
+    npoint_list: [512, 128, 32]
+    radius_list: [[0.1, 0.2], [0.2, 0.4], [0.4, 0.8]]
+    nsample_list: [[16, 32], [16, 32], [16, 32]]
+  
+  # DGCNN配置
+  dgcnn:
+    k: 20  # KNN邻居数
+    emb_dims: 1024
+    dropout: 0.5
+
+# 训练配置
+training:
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  epochs: 200
+  lr_scheduler: "cosine"  # 可选: step, cosine
+  
+  # 损失函数
+  loss:
+    type: "triplet"  # 可选: triplet, contrastive, arcface
+    margin: 0.2  # Triplet loss margin
+    
+  # 数据增强
+  augmentation:
+    random_rotation: true
+    random_jitter: true
+    jitter_std: 0.01
+    random_scale: [0.8, 1.2]
+    random_dropout: 0.1
+
+# 检索配置
+retrieval:
+  index_type: "IVF"  # 可选: Flat, IVF, HNSW
+  nlist: 100  # IVF聚类中心数
+  nprobe: 10  # 搜索时探测的聚类数
+  top_k: 10  # 返回Top-K结果
+
+# 设备配置
+device:
+  use_cuda: true
+  gpu_id: 0
+  num_workers: 4
