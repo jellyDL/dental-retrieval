@@ -308,7 +308,7 @@ def main():
     parser.add_argument('--metric', type=str, default='L2',
                         choices=['L2', 'IP', 'cosine'],
                         help='Distance metric')
-    parser.add_argument('--nlist', type=int, default=14,
+    parser.add_argument('--nlist', type=int, default=71,
                         help='Number of clusters for IVF')
     
     args = parser.parse_args()

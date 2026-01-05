@@ -212,7 +212,7 @@ class Scan2CADDataset(Dataset):
     
     def _load_and_process(self, filepath: str, augment: bool = False) -> np.ndarray:
         """加载并处理点云"""
-        points = load_point_cloud(filepath, self.num_points * 2)
+        points = load_point_cloud(filepath, self.num_points * 3)
         points = normalize_point_cloud(points)
         points = resample_points(points, self.num_points)
         
@@ -250,6 +250,10 @@ class Scan2CADDataset(Dataset):
         anchor = torch.from_numpy(anchor).float().transpose(0, 1)
         positive = torch.from_numpy(positive).float().transpose(0, 1)
         negative = torch.from_numpy(negative).float().transpose(0, 1)
+        
+        # print("\n ## anchor: ", scan_path)
+        # print("## positive: ", cad_path)
+        # print("## negative: ", negative_path)
         
         return anchor, positive, negative
     
@@ -457,12 +461,14 @@ class Scan2CADTrainer:
         
         # 优化器
         self.optimizer = AdamW(model.parameters(), lr=lr, weight_decay=0.0001)
+        # self.optimizer = AdamW(model.parameters(), lr=lr, weight_decay=0.8)
         
         # 学习率调度器
         self.scheduler = CosineAnnealingLR(self.optimizer, T_max=epochs, eta_min=1e-6)
         
         # 记录
-        self.best_recall = 0.0
+        self.best_r1_recall = 0.0
+        self.best_r5_recall = 0.0
         self.history = {'train_loss': [], 'val_recall': []}
     
     def train_epoch(self) -> float:
@@ -588,10 +594,11 @@ class Scan2CADTrainer:
             logger.info(log_msg)
             
             # 保存最佳模型
-            if val_metrics and val_metrics['R@1'] > self.best_recall:
-                self.best_recall = val_metrics['R@1']
+            if val_metrics and val_metrics['R@1'] > self.best_r1_recall:
+                self.best_r1_recall = val_metrics['R@1']
+                self.best_r5_recall = val_metrics['R@5']
                 self.save_checkpoint('best.pth', epoch, val_metrics)
-                logger.info(f"保存最佳模型，R@1: {self.best_recall:.4f}")
+                logger.info(f"保存最佳模型，R@1: {self.best_r1_recall:.4f}  R@5: {self.best_r5_recall:.4f}")
             
             # 定期保存
             if (epoch + 1) % 20 == 0:
@@ -599,7 +606,7 @@ class Scan2CADTrainer:
         
         # 保存最终模型
         self.save_checkpoint('final.pth', self.epochs - 1, val_metrics)
-        logger.info(f"训练完成! 最佳 R@1: {self.best_recall:.4f}")
+        logger.info(f"训练完成! 最佳 R@1: {self.best_r1_recall:.4f}")
     
     def save_checkpoint(self, filename: str, epoch: int, metrics: Dict = None):
         """保存检查点"""
@@ -608,7 +615,7 @@ class Scan2CADTrainer:
             'model_state_dict': self.model.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),
             'scheduler_state_dict': self.scheduler.state_dict(),
-            'best_recall': self.best_recall,
+            'best_r1_recall': self.best_r1_recall,
             'metrics': metrics,
             'history': self.history
         }
@@ -630,11 +637,11 @@ def main():
     parser.add_argument('--model', type=str, default='dgcnn', 
                         choices=['pointnet', 'pointnet2', 'dgcnn'],
                         help='模型类型')
-    parser.add_argument('--embedding_dim', type=int, default=512, help='特征维度')
-    parser.add_argument('--k', type=int, default=20, help='DGCNN K值')
+    parser.add_argument('--embedding_dim', type=int, default=1024, help='特征维度')
+    parser.add_argument('--k', type=int, default=40, help='DGCNN K值')
     
     # 训练参数
-    parser.add_argument('--num_points', type=int, default=2048, help='采样点数')
+    parser.add_argument('--num_points', type=int, default=6144, help='采样点数')
     parser.add_argument('--batch_size', type=int, default=32, help='批次大小')
     parser.add_argument('--epochs', type=int, default=100, help='训练轮数')
     parser.add_argument('--lr', type=float, default=0.001, help='学习率')
@@ -704,6 +711,7 @@ def main():
     # 恢复训练
     if args.resume:
         checkpoint = torch.load(args.resume)
+        print(f"\n恢复训练 from: {args.resume} \n")
         model.load_state_dict(checkpoint['model_state_dict'])
         logger.info(f"从 {args.resume} 恢复训练")
     

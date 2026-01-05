@@ -1,11 +1,10 @@
-
-
 python train/train_scan2cad.py \
---cad_dir ~/Datasets/Crown_Pair_Dataset/CAD \
---scan_dir ~/Datasets/Crown_Pair_Dataset/SCAN \
---val_cad_dir ~/Datasets/Crown_Pair_Dataset/CAD \
---val_scan_dir ~/Datasets/Crown_Pair_Dataset/SCAN \
---model  dgcnn \
+--cad_dir ~/Datasets/Crown_Pair_Dataset_2026_0105/CAD \
+--scan_dir ~/Datasets/Crown_Pair_Dataset_2026_0105/SCAN \
+--val_cad_dir ~/Datasets/Crown_Pair_Dataset_2026_0105/CAD \
+--val_scan_dir ~/Datasets/Crown_Pair_Dataset_2026_0105/SCAN \
+--model dgcnn \
 --batch_size 2 \
---epochs 100 \
---lr 0.01 
+--epochs 1000 \
+--lr 0.001
+# --resume /home/jelly/Projects/dental-retrieval/checkpoints/final.pth
