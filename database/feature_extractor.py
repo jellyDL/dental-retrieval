@@ -293,7 +293,7 @@ def main():
                         help='Use point normals')
     parser.add_argument('--checkpoint', type=str, default=None,
                         help='Pretrained model checkpoint')
-    parser.add_argument('--batch_size', type=int, default=32,
+    parser.add_argument('--batch_size', type=int, default=4,
                         help='Batch size for feature extraction')
     parser.add_argument('--device', type=str, default='cuda',
                         help='Device to use (cuda/cpu)')
